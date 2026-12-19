@@ -43,7 +43,7 @@ function readSettings() {
   try { return JSON.parse(localStorage.getItem("game-atlas-v1") || "{}") ?? {}; }
   catch { return {}; }
 }
-const settings = {theme: "charcoal", display: "thumbnail", model: "binary", step: 5, ripples: true, sound: false, paused: reduced.matches, volume: 60, ambient: true, waterSound: true, fireflies: true, ...readSettings()};
+const settings = {theme: "charcoal", display: "thumbnail", model: "jaccard", step: 5, ripples: true, sound: false, paused: reduced.matches, volume: 60, ambient: true, waterSound: true, fireflies: true, ...readSettings()};
 function persist() {
   try { localStorage.setItem("game-atlas-v1", JSON.stringify(settings)); } catch { /* Storage is optional. */ }
 }
