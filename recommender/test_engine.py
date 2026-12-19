@@ -44,6 +44,11 @@ class RecommenderTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "minimum"):
             ranker.top(0, "binary", minimum=math.nan)
 
+    def test_default_is_weighted_jaccard(self):
+        ranker = Ranker(example())
+        self.assertEqual(ranker.top(0), ranker.top(0, "jaccard"))
+        self.assertEqual(ranker.reasons(0, 3), ranker.reasons(0, 3, "jaccard"))
+
     def test_weighted_formulas_and_explanations(self):
         ranker = Ranker(example())
         common, other, third = ranker.idf

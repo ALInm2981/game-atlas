@@ -47,7 +47,7 @@ Rank 0 is neutral. The posting count for each term is its document frequency. Us
 
 ## Results on the December 18 snapshot
 
-The engine defaults to **binary cosine**. All four development proxy means fell within the predeclared 0.005 band, so the simplest scoring rule governs the default. Binary had the lowest held-out latency and the broadest coverage for forced cross-primary-store searches at 0.35. Capped IDF remains available as `--model idf` and gave slightly higher held-out description agreement and more varied lists. The rank boost added cost and yielded essentially the same held-out agreement as IDF. Jaccard scored best on the development proxy and had substantially fewer results at the same numeric threshold because its score distribution is lower.
+The map and Python engine default to **weighted Jaccard**. The map uses distance = 1 minus similarity. All four development proxy means fell within the predeclared 0.005 band, so the evaluation used binary cosine as its baseline. Binary had the lowest held-out latency and the broadest coverage for forced cross-primary-store searches at 0.35. Capped IDF remains available as `--model idf` and gave slightly higher held-out description agreement and more varied lists. The rank boost added cost and yielded essentially the same held-out agreement as IDF. Jaccard scored best on the development proxy and had substantially fewer results at the same numeric threshold because its score distribution is lower.
 
 | Model | Development agreement | Held-out agreement | Held-out diversity | Held-out no-result at 0 / .35 / .60 / .85 | Held-out median / p95 |
 | --- | ---: | ---: | ---: | --- | --- |

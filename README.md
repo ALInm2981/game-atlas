@@ -10,14 +10,14 @@ What sits between *Hollow Knight* and *Hades*? Pick up to eight games and explor
 
 1. **Build the catalogue.** Python and SQLite reconcile listings across Steam, GOG and Epic, separate editions and flag uncertain matches. The December 2026 snapshot includes 143,779 Steam games, 433 GOG games and five Epic games after eligibility checks and deduplication.
 2. **Index the features.** The pipeline converts 2,266,476 game–feature associations into two sparse indexes. One finds games by tag or genre. The other retrieves the features of a game to explain a match.
-3. **Rank in the browser.** A Web Worker scores candidates and caches results. Choose binary cosine, IDF cosine, rank-weighted cosine or weighted Jaccard. Multi-game searches average the similarity to each selection.
+3. **Rank in the browser.** A Web Worker scores candidates and caches results. The map defaults to weighted Jaccard distance. Settings also offers binary, IDF and rank-weighted cosine similarity. Multi-game searches average the similarity to each selection.
 4. **Draw the map.** Average-link clustering groups similar recommendations. Card size estimates audience, while fireflies and edge details show review sentiment. Performance mode pauses the simulation.
 
 The browser downloads about 15 MB of compressed index data. Searches run locally. Artwork loads from storefronts on demand.
 
 ## Evaluation
 
-Binary cosine took **134 ms median and 163 ms p95** for warm Python ranking on 39 held-out queries on the development machine. These timings exclude downloads and rendering. The [evaluation report](docs/recommender-engine.md) compares four models using description overlap as a proxy for relevance and explains the limits of that measure.
+Weighted Jaccard took **143 ms median and 176 ms p95** for warm Python ranking on 39 held-out queries on the development machine. These timings exclude downloads and rendering. The [evaluation report](docs/recommender-engine.md) compares four models using description overlap as a proxy for relevance and explains the limits of that measure.
 
 ## Run locally
 
