@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="charcoal">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Explore a map of related PC games, drawn from Steam, GOG, and Epic storefront tags and genres.">
+  <title>Game Atlas</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="compass.svg" type="image/svg+xml">
+  <script defer src='water.js'></script>
+  <script defer src='graph.js'></script>
+  <script defer src='app.js'></script>
+</head>
+<body>
+  <header class="toolbar">
+    <a class="brand" href="./" aria-label="Game Atlas home" title="Game Atlas"><span>Game<br>Atlas</span><img src="compass.svg" width="36" height="36" alt=""></a>
+    <div class="search-wrap controls">
+      <div class="search">
+        <div id="chips" class="chips" aria-label="Selected games"></div>
+        <input id="search" type="search" role="combobox" aria-label="Find a game by title or ID" aria-autocomplete="list" aria-expanded="false" aria-controls="suggestions" placeholder="Search by game name or ID" autocomplete="off" spellcheck="false" maxlength="96">
+      </div>
+      <div class="suggestions glass" id="suggestions" role="listbox" hidden></div>
+    </div>
+    <div class="controls distance-control">
+      <div class="distance-header"><label for="distance">Max distance</label><output for="distance" id="distance-value">0.18</output></div>
+      <input id="distance" type="range" min="0" max="100" value="18" title="Maximum distance from your selection">
+      <span id="distance-preview" aria-hidden="true"></span>
+      <div class="range-label"><span>Close</span><span>Broad</span></div>
+    </div>
+    <div class="controls tools">
+      <label class="performance-switch" title="Stop animation and physics while keeping ambient audio available">
+        <input id="pause" type="checkbox" role="switch">
+        <span>Performance mode</span>
+      </label>
+      <div class="sound-wrap">
+      <button id="sound" class="icon-button" type="button" aria-label="Sound" aria-pressed="false" title="Turn sound on">
+        <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z" /><path class="sound-waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="sound-mute" d="m16 10 5 5m0-5-5 5"/></svg>
+      </button>
+      <div class="volume-wrap">
+        <label class="glass volume-control">Volume <output id="volume-value" for="volume"></output>
+          <input id="volume" type="range" min="0" max="100" value="60" aria-label="Volume">
+        </label>
+      </div>
+      </div>
+      <button id="settings" class="icon-button" type="button" aria-label="Settings" aria-expanded="false" aria-controls="settings-panel" title="Settings">
+        <svg viewBox="0 0 24 24"><path d="m10 3-.5 2.4-1.8.9-2.4-.8-1.8 3.2 1.8 1.6v2.2l-1.8 1.6 1.8 3.2 2.4-.8 1.8.9.5 2.6h3.8l.5-2.6 1.9-.9 2.3.8 1.9-3.2-1.9-1.6v-2.2l1.9-1.6-1.9-3.2-2.3.8-1.9-.9-.5-2.4z"/><circle cx="12" cy="11.6" r="2.6"/></svg>
+      </button>
+    </div>
+    <section class="settings glass" id="settings-panel" aria-label="Settings" hidden>
+      <div class="model-control">
+        <label for="model">Algorithm</label>
+        <select id="model" aria-label="Similarity scoring">
+          <option value="binary">Cosine</option>
+          <option value="idf">IDF cosine</option>
+          <option value="rank">Rank-weighted cosine</option>
+          <option value="jaccard">Weighted Jaccard</option>
+        </select>
+      </div>
+      <div class="display-control">
+        <span>Card display</span>
+        <div id="display" class="segmented" role="group" aria-label="Node display">
+          <button type="button" value="thumbnail" aria-pressed="true">Thumbnail</button>
+          <button type="button" value="name" aria-pressed="false">Name</button>
+          <button type="button" value="both" aria-pressed="false">Both</button>
+        </div>
+      </div>
+      <div class="themes" id="themes" role="group" aria-label="Theme">
+        <button type="button" value="charcoal" aria-pressed="true"><i class="swatch charcoal"></i>Charcoal velvet</button>
+        <button type="button" value="navy" aria-pressed="false"><i class="swatch navy"></i>Midnight navy</button>
+        <button type="button" value="emerald" aria-pressed="false"><i class="swatch emerald"></i>Emerald velvet</button>
+      </div>
+      <label class="check"><input type="checkbox" id="fireflies"> Fireflies</label>
+      <label class="check"><input type="checkbox" id="ripples" checked> Water wake</label>
+      <label class="check"><input type="checkbox" id="ambient"> Ambient chimes</label>
+      <label class="check"><input type="checkbox" id="water-sound"> Water sounds</label>
+    </section>
+  </header>
+
+  <main class="stage" id="stage" aria-label="Game recommendation map">
+    <canvas id="water" aria-hidden="true"></canvas>
+    <canvas id="connections" aria-hidden="true"></canvas>
+    <div class="graph" id="graph" data-display="thumbnail">
+      <svg id="edges" class="edges" aria-hidden="true"><defs></defs></svg>
+      <div id="nodes" class="nodes"></div>
+    </div>
+    <div class="message" id="message"><span class="spinner"></span> Loading the catalogue…</div>
+    <div class="map-footer">
+      <div class="map-caption"><div id="status" role="status" aria-live="polite"></div><div class="map-hints">Drag games to move <b>&middot;</b> Drag background to pan <b>·</b> Scroll to zoom</div></div>
+      <div class="map-controls glass" role="group" aria-label="Map view">
+        <button class="icon-button" id="minus" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+        <button class="icon-button" id="reset" title="Recenter map and reset positions" aria-label="Recenter map and reset positions"><svg viewBox="0 0 24 24"><path d="M8 4H4v4m12-4h4v4m0 8v4h-4m-8 0H4v-4"/><circle cx="12" cy="12" r="2.5"/></svg></button>
+        <button class="icon-button" id="plus" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      </div>
+    </div>
+    <aside id="details" class="details glass" aria-label="Game details" hidden></aside>
+  </main>
+  <noscript><div class="noscript">Enable JavaScript to explore the catalogue.</div></noscript>
+</body>
+</html>
